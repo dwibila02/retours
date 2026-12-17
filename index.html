@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Retours · Orisiline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Retours">
+<meta name="theme-color" content="#f4f2ee">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+  :root { --green:#2E7D32; --orange:#E69138; --purple:#6A4FB3; --red:#C62828; --ink:#1d1d1f; --mute:#6b6b70; --bg:#f4f2ee; --card:#fff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 14px 40px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin:4px 2px 14px; }
+  header h1 { font-size:20px; margin:0; letter-spacing:-.2px; }
+  header h1 span { color:var(--orange); }
+  .who { font-size:13px; color:var(--mute); text-align:right; }
+  .who a { color:var(--mute); }
+  .card { background:var(--card); border-radius:16px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:12px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stat { background:var(--card); border-radius:14px; padding:10px 6px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .stat b { display:block; font-size:24px; }
+  .stat small { color:var(--mute); font-size:12px; }
+  button { font:inherit; border:0; border-radius:12px; padding:14px; font-weight:600; cursor:pointer; }
+  .big { width:100%; font-size:18px; background:var(--ink); color:#fff; }
+  .ghost { background:#ecebe7; color:var(--ink); }
+  .row { display:flex; gap:8px; }
+  input { font:inherit; width:100%; padding:13px 12px; border:1.5px solid #d6d4ce; border-radius:12px; background:#fff; font-size:17px; }
+  input:focus { outline:none; border-color:var(--ink); }
+  #video { width:100%; border-radius:12px; background:#000; display:none; aspect-ratio:4/3; object-fit:cover; }
+  .scanbox { position:relative; }
+  .scanbox .frame { position:absolute; inset:18% 22%; border:3px solid rgba(255,255,255,.9); border-radius:14px; display:none; pointer-events:none; }
+  .result { border-radius:16px; padding:16px; color:#fff; display:none; }
+  .result h2 { margin:0 0 4px; font-size:22px; }
+  .result .nm { font-size:20px; font-weight:700; margin-top:8px; }
+  .result p { margin:4px 0 0; font-size:15px; opacity:.95; }
+  .result.ok { background:var(--green); } .result.old { background:var(--purple); }
+  .result.check { background:var(--orange); } .result.again { background:#5f6368; } .result.error { background:var(--red); }
+  ul { list-style:none; padding:0; margin:0; }
+  li { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid #eee; font-size:14px; }
+  li:last-child { border-bottom:0; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .dot.ok { background:var(--green); } .dot.old { background:var(--purple); } .dot.check { background:var(--orange); }
+  li .t { color:var(--mute); width:68px; flex:none; font-variant-numeric:tabular-nums; }
+  li .c { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  li .c small { color:var(--mute); }
+  .muted { color:var(--mute); font-size:13px; }
+  .hide { display:none !important; }
+  #login .card { margin-top:40px; }
+  #login h2 { margin:0 0 14px; }
+  #login input { margin-bottom:10px; }
+  .err { color:var(--red); font-size:14px; min-height:18px; }
+  .spin { opacity:.6; pointer-events:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Connexion -->
+  <section id="login" class="hide">
+    <header><h1>Retours <span>Orisiline</span></h1></header>
+    <div class="card">
+      <h2>Connexion</h2>
+      <input id="uid" placeholder="Identifiant" autocomplete="username" autocapitalize="none">
+      <input id="pwd" type="password" placeholder="Mot de passe" autocomplete="current-password">
+      <div class="err" id="lerr"></div>
+      <button class="big" id="lbtn" onclick="doLogin()">Se connecter</button>
+    </div>
+  </section>
+
+  <!-- Application -->
+  <section id="app" class="hide">
+    <header>
+      <h1>Retours <span>Orisiline</span></h1>
+      <div class="who"><span id="uname"></span><br><a href="#" onclick="doLogout();return false;">Déconnexion</a></div>
+    </header>
+
+    <div class="stats" style="margin-bottom:12px">
+      <div class="stat"><b id="sTodo">–</b><small>à recevoir</small></div>
+      <div class="stat"><b id="sToday">–</b><small>scannés aujourd'hui</small></div>
+      <div class="stat"><b id="sOld">–</b><small>anciens aujourd'hui</small></div>
+    </div>
+
+    <div class="card">
+      <div class="scanbox"><video id="video" playsinline muted></video><div class="frame" id="frame"></div></div>
+      <canvas id="cv" class="hide"></canvas>
+      <button class="big" id="camBtn" onclick="toggleCam()">📷 Scanner un colis</button>
+      <button class="big ghost hide" id="photoBtn" style="margin-top:8px" onclick="$('photo').click()">📸 Prendre une photo de l'étiquette</button>
+      <input type="file" id="photo" accept="image/*" capture="environment" class="hide" onchange="fromPhoto(this)">
+      <p class="muted" id="camNote" style="margin:10px 2px 0"></p>
+      <div class="row" style="margin-top:12px">
+        <input id="manual" placeholder="Ou tapez le code (ex. 5-MRK1226…)" autocapitalize="characters"
+               onkeydown="if(event.key==='Enter'){sendManual()}">
+        <button class="ghost" onclick="sendManual()">OK</button>
+      </div>
+    </div>
+
+    <div class="result" id="res"><h2 id="rTitle"></h2><div class="nm" id="rName"></div><p id="rInfo"></p><p id="rText"></p></div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="muted" style="margin-bottom:6px">Derniers scans</div>
+      <ul id="recent"><li class="muted">—</li></ul>
+    </div>
+  </section>
+</div>
+
+<script>
+/* Lien de l'application web Apps Script (Déployer > Gérer les déploiements > URL se terminant par /exec) */
+const SERVER = 'https://script.google.com/macros/s/AKfycbz0Kjg5LDh0bfptFOWCDaWn4DlQdT8XQU2Etw-Mtva2bYM8HHOIRh3NN7r-CxzRXVmZZw/exec';
+
+function api(fn, ...args){
+  return fetch(SERVER, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn, args}) })
+    .then(r => r.json())
+    .then(j => { if (!j.ok) throw new Error(j.error || 'Erreur'); return j.data; });
+}
+let TOKEN = '', stream = null, scanning = false, busy = false, lastCode = '', lastAt = 0, detector = null;
+const $ = id => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } },
+                set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+
+function show(id){ $('login').classList.toggle('hide', id!=='login'); $('app').classList.toggle('hide', id!=='app'); }
+function fail(e){ if (String(e && e.message || e).indexOf('LOGIN') >= 0) { TOKEN=''; store.del('rt'); stopCam(); show('login'); } else showResult({kind:'error', title:'Erreur', text:String(e && e.message || e)}); busy=false; }
+
+/* ---------- connexion ---------- */
+function doLogin(){
+  const b = $('lbtn'); b.classList.add('spin'); $('lerr').textContent='';
+  api('login', $('uid').value, $('pwd').value).then(r => {
+    b.classList.remove('spin');
+    if (!r.ok) { $('lerr').textContent = r.msg; return; }
+    TOKEN = r.token; store.set('rt', TOKEN); $('pwd').value=''; start();
+  }).catch(e => { b.classList.remove('spin'); $('lerr').textContent = 'Pas de connexion au serveur (' + e.message + ')'; });
+}
+$('pwd').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+function doLogout(){ api('logout', TOKEN).catch(()=>{}); TOKEN=''; store.del('rt'); stopCam(); show('login'); }
+
+function start(){ show('app'); refresh(); }
+function refresh(){
+  api('getState', TOKEN).then(s => {
+    $('uname').textContent = s.name; $('sTodo').textContent = s.todo; $('sToday').textContent = s.today; $('sOld').textContent = s.old;
+    $('recent').innerHTML = s.recent.length ? s.recent.map(x =>
+      `<li><span class="dot ${x.kind}"></span><span class="t">${esc(x.at)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${esc(x.code)}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}</small></span></li>`).join('')
+      : '<li class="muted">Aucun scan pour le moment.</li>';
+  }).catch(fail);
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- résultat ---------- */
+function showResult(r){
+  const el = $('res'); el.className = 'result ' + r.kind; el.style.display = 'block';
+  $('rTitle').textContent = ({ok:'✅ ',old:'📦 ',check:'⚠️ ',again:'🔁 ',error:'❌ '}[r.kind]||'') + r.title;
+  $('rName').textContent = r.nom || r.code || '';
+  $('rInfo').textContent = [r.nom ? r.code : '', r.ville, r.produit, r.status ? 'Statut : ' + r.status : ''].filter(Boolean).join(' · ');
+  $('rText').textContent = r.text || '';
+  beep(r.kind === 'ok' ? 880 : r.kind === 'old' ? 660 : 300, r.kind === 'ok' ? 120 : 260);
+  if (navigator.vibrate) navigator.vibrate(r.kind === 'ok' ? 80 : [120, 80, 120]);
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function beep(f, ms){ try { const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+  o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); setTimeout(()=>{o.stop(); a.close();}, ms); } catch(e){} }
+
+/* ---------- envoi d'un code ---------- */
+function submit(code){
+  code = String(code||'').trim(); if (!code || busy) return;
+  const now = Date.now();
+  if (code === lastCode && now - lastAt < 6000) return;                 // même étiquette encore devant la caméra
+  lastCode = code; lastAt = now; busy = true;
+  showResult({kind:'again', title:'Recherche…', code:code, text:''});
+  api('scanCode', TOKEN, code).then(r => { busy=false; showResult(r); refresh(); }).catch(fail);
+}
+function sendManual(){ const v = $('manual').value; $('manual').value=''; lastCode=''; submit(v); }
+
+/* ---------- caméra ---------- */
+async function toggleCam(){
+  if (scanning) { stopCam(); return; }
+  if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({formats:['qr_code','code_128']}); } catch(e){ detector = null; } }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1280}}});
+    const v = $('video'); v.srcObject = stream; v.style.display='block'; $('frame').style.display='block';
+    await v.play(); scanning = true; $('camBtn').textContent = '⏹ Arrêter la caméra'; $('camNote').textContent = 'Visez le QR code en haut à gauche de l\'étiquette.';
+    loop();
+  } catch(e) {
+    // caméra en direct refusée (certains téléphones) → photo
+    $('camNote').textContent = 'Caméra en direct indisponible sur ce téléphone : utilisez la photo.';
+    $('photoBtn').classList.remove('hide');
+  }
+}
+function stopCam(){ scanning=false; if (stream) stream.getTracks().forEach(t=>t.stop()); stream=null;
+  $('video').style.display='none'; $('frame').style.display='none'; $('camBtn').textContent='📷 Scanner un colis'; $('camNote').textContent=''; }
+async function loop(){
+  if (!scanning) return;
+  const v = $('video');
+  if (v.readyState >= 2 && !busy) {
+    const code = await readFrame(v, v.videoWidth, v.videoHeight);
+    if (code) submit(code);
+  }
+  setTimeout(loop, 250);
+}
+async function readFrame(src, w, h){
+  if (detector) { try { const r = await detector.detect(src); if (r.length) return r[0].rawValue; } catch(e){} }
+  if (!window.jsQR || !w) return '';
+  const c = $('cv'), s = Math.min(1, 900 / Math.max(w,h)); c.width = Math.round(w*s); c.height = Math.round(h*s);
+  const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(src, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), q = jsQR(d.data, c.width, c.height, {inversionAttempts:'dontInvert'});
+  return q ? q.data : '';
+}
+function fromPhoto(inp){
+  const f = inp.files && inp.files[0]; inp.value=''; if (!f) return;
+  const img = new Image();
+  img.onload = async () => { const code = await readFrame(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(img.src);
+    if (code) { lastCode=''; submit(code); } else showResult({kind:'error', title:'QR code non lu', text:'Reprenez la photo plus près du QR code (en haut à gauche), ou tapez le code.'}); };
+  img.src = URL.createObjectURL(f);
+}
+
+/* ---------- démarrage ---------- */
+TOKEN = store.get('rt');
+if (TOKEN) start(); else show('login');
+setInterval(() => { if (TOKEN && !busy) refresh(); }, 60000);
+</script>
+</body>
+</html>
