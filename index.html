@@ -244,7 +244,7 @@ function showResult(r){
 }
 /* Sons : fichiers WAV fabriqués ici (joués comme un média, au volume du téléphone) */
 function wav(notes){            // notes = [[fréquence, durée s], ...] ; 0 = silence
-  const sr = 22050, parts = [];
+  const sr = 44100, parts = [];
   notes.forEach(([f, d]) => { const n = Math.round(sr * d);
     for (let i = 0; i < n; i++) { const t = i / sr, env = Math.min(1, i / 200, (n - i) / 400);
       // son de caisse : onde presque carrée (harmoniques impaires), comme un lecteur de code-barres
@@ -257,8 +257,8 @@ function wav(notes){            // notes = [[fréquence, durée s], ...] ; 0 = s
   return URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
 }
 const SOUNDS = {
-  ok:    new Audio(wav([[2700, .13]])),                                            // « bip » de caisse : reçu
-  check: new Audio(wav([[2700, .09], [0, .07], [2700, .09]])),                    // bip-bip : à vérifier
+  ok:    new Audio(wav([[0, .03], [2400, .2]])),                                   // « bip » de caisse : reçu
+  check: new Audio(wav([[0, .03], [2400, .11], [0, .08], [2400, .11]])),          // bip-bip : à vérifier
   bad:   new Audio(wav([[420, .16], [0, .06], [420, .16], [0, .06], [420, .22]]))  // buzz grave : erreur / déjà scanné
 };
 Object.values(SOUNDS).forEach(a => { a.preload = 'auto'; a.volume = 1; });
