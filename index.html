@@ -207,6 +207,7 @@ function askLogout(){ $('sheet').classList.remove('hide'); }
 function closeSheet(){ $('sheet').classList.add('hide'); }
 function manualRefresh(){
   const b = $('rfBtn'); if (b.classList.contains('go')) return; b.classList.add('go');
+  $('res').style.display = 'none'; lastCode = '';                       // efface le dernier résultat affiché
   const jobs = [refresh(true)];
   if (!$('vHist').classList.contains('hide')) jobs.push(api('getHistory', TOKEN).then(h => { HIST = h; drawHist(); }));
   Promise.all(jobs).catch(fail).finally(() => b.classList.remove('go'));
