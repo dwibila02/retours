@@ -229,6 +229,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp
 /* ---------- résultat ---------- */
 function showResult(r){
   if (r.kind === 'old') r = Object.assign({}, r, { kind:'ok', title:'Retour enregistré ✓', text:'' });   // ancien colis : visible seulement dans la feuille
+  if (r.kind === 'again' && r.text) r = Object.assign({}, r, { text: r.text.replace(/ \((Anciens retours|Reçus|À vérifier)\)/, '') });
   const el = $('res'); el.className = 'result ' + r.kind; el.style.display = 'block';
   $('rTitle').textContent = ({ok:'✅ ',old:'📦 ',check:'⚠️ ',again:'🔁 ',error:'❌ '}[r.kind]||'') + r.title;
   $('rName').textContent = r.nom || r.code || '';
