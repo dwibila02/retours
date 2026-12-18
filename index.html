@@ -221,6 +221,8 @@ function manualRefresh(){
 }
 function refresh(force){
   return api('getState', TOKEN, !!force).then(s => {
+    if (Array.isArray(s.todoList)) TODO = s.todoList.filter(t => !QUEUE.some(q => codeMatch(t.c, q)));
+    if (Array.isArray(s.scanned)) { SCANNED = new Set(s.scanned.map(cleanCode)); QUEUE.forEach(q => SCANNED.add(cleanCode(q))); }
     $('uname').textContent = s.name; $('uav').textContent = (s.name || '?').trim().charAt(0).toUpperCase(); $('sTodo').textContent = s.todo; $('sToday').textContent = s.today;
     $('recent').innerHTML = s.recent.length ? s.recent.map(x =>
       `<li><span class="dot ${x.kind === 'old' ? 'ok' : x.kind}"></span><span class="t">${esc(x.at)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${x.nom ? esc(x.code) : ''}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}</small></span></li>`).join('')
@@ -270,13 +272,54 @@ document.addEventListener('click', unlockSounds, {once:true});
 function sound(kind){ const a = SOUNDS[kind === 'ok' ? 'ok' : kind === 'check' ? 'check' : 'bad']; try { a.currentTime = 0; a.play().catch(()=>{}); } catch(e){} }
 
 /* ---------- envoi d'un code ---------- */
+/* ---------- réponse instantanée ----------
+   Le téléphone connaît la liste « à recevoir » : un colis de la liste est validé tout de suite (son + vert),
+   puis envoyé à la feuille en arrière-plan. Seuls les colis inconnus attendent la réponse du serveur. */
+let TODO = [], SCANNED = new Set(), QUEUE = [], sending = false;
+const cleanCode = s => String(s || '').toUpperCase().replace(/\s*\(.*$/, '').replace(/\s+/g, '').replace(/[^A-Z0-9-]/g, '');
+function codeMatch(code, input){
+  const a = cleanCode(code).replace(/-/g, ''), b = cleanCode(input).replace(/-/g, '');
+  return !!a && !!b && (a === b || (b.length >= 8 && a.endsWith(b)));
+}
+function pendingNote(){ $('camNote').textContent = QUEUE.length ? '⏳ ' + QUEUE.length + ' scan(s) en cours d\'envoi à la feuille…' : (scanning ? 'Visez le QR code en haut à gauche de l\'étiquette.' : ''); }
+function pump(){
+  if (sending || !QUEUE.length) return;
+  sending = true; pendingNote();
+  const code = QUEUE[0];
+  api('scanCode', TOKEN, code).then(r => {
+    QUEUE.shift(); sending = false; pendingNote();
+    if (r.kind === 'check' || r.kind === 'error') showResult(r);        // rare : la feuille dit autre chose → on montre la vraie réponse
+    else if ($('rName').textContent === (r.nom || r.code)) $('rText').textContent = r.text || '';
+    if (!QUEUE.length) refresh();
+    pump();
+  }).catch(e => {
+    sending = false;
+    if (String(e && e.message || e).indexOf('LOGIN') >= 0) return fail(e);
+    pendingNote(); setTimeout(pump, 3000);                               // pas de réseau : on réessaie, rien n'est perdu
+  });
+}
 function submit(code){
   code = String(code||'').trim(); if (!code || busy) return;
   const now = Date.now();
   if (code === lastCode && now - lastAt < 6000) return;                 // même étiquette encore devant la caméra
-  lastCode = code; lastAt = now; busy = true;
+  lastCode = code; lastAt = now;
+  const c = cleanCode(code);
+  if (c.replace(/-/g, '').length >= 6) {
+    if ([...SCANNED].some(x => codeMatch(x, c))) {                      // déjà scanné : réponse immédiate
+      showResult({kind:'again', title:'Déjà scanné', code:c, text:'Ce colis a déjà été scanné.'}); return;
+    }
+    const t = TODO.find(x => codeMatch(x.c, c));
+    if (t) {                                                            // colis attendu : vert tout de suite
+      TODO = TODO.filter(x => x !== t); SCANNED.add(cleanCode(t.c)); QUEUE.push(t.c);
+      $('sTodo').textContent = Math.max(0, (+$('sTodo').textContent || 0) - 1);
+      $('sToday').textContent = (+$('sToday').textContent || 0) + 1;
+      showResult({kind:'ok', title:'Retour reçu ✓', nom:t.n, code:t.c, ville:t.v, produit:t.p, status:t.s, text:'Enregistrement dans la feuille…'});
+      pump(); return;
+    }
+  }
+  busy = true;                                                          // colis inconnu : on attend la feuille
   showResult({kind:'again', title:'Recherche…', code:code, text:''});
-  api('scanCode', TOKEN, code).then(r => { busy=false; showResult(r); refresh(); }).catch(fail);
+  api('scanCode', TOKEN, code).then(r => { busy=false; if (r.code) SCANNED.add(cleanCode(r.code)); showResult(r); refresh(); }).catch(e => { busy=false; fail(e); });
 }
 function sendManual(){ const v = $('manual').value; $('manual').value=''; lastCode=''; submit(v); }
 
