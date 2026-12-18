@@ -54,6 +54,14 @@
   #login input { margin-bottom:10px; }
   .err { color:var(--red); font-size:14px; min-height:18px; }
   .spin { opacity:.6; pointer-events:none; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#e7e5e0; padding:4px; border-radius:14px; margin-bottom:12px; }
+  .tabs button { background:transparent; padding:11px; font-size:15px; color:var(--mute); }
+  .tabs button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .day { margin:16px 2px 6px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .day b { font-size:16px; }
+  .day span { color:var(--mute); font-size:13px; text-align:right; }
+  .hcard { padding:4px 16px; }
+  li .c .k { font-size:12px; }
 </style>
 </head>
 <body>
@@ -78,6 +86,15 @@
       <div class="who"><span id="uname"></span><br><a href="#" onclick="doLogout();return false;">Déconnexion</a></div>
     </header>
 
+    <div class="tabs"><button id="tScan" class="on" onclick="tab('scan')">📷 Scanner</button><button id="tHist" onclick="tab('hist')">🗓 Historique</button></div>
+
+    <div id="vHist" class="hide">
+      <input id="hq" placeholder="Chercher un nom ou un code…" oninput="drawHist()">
+      <p class="muted" id="hNote" style="margin:10px 2px 0">Chargement…</p>
+      <div id="hList"></div>
+    </div>
+
+    <div id="vScan">
     <div class="stats" style="margin-bottom:12px">
       <div class="stat"><b id="sTodo">–</b><small>à recevoir</small></div>
       <div class="stat"><b id="sToday">–</b><small>scannés aujourd'hui</small></div>
@@ -103,6 +120,7 @@
     <div class="card" style="margin-top:12px">
       <div class="muted" style="margin-bottom:6px">Derniers scans</div>
       <ul id="recent"><li class="muted">—</li></ul>
+    </div>
     </div>
   </section>
 </div>
@@ -212,6 +230,41 @@ function fromPhoto(inp){
   img.onload = async () => { const code = await readFrame(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(img.src);
     if (code) { lastCode=''; submit(code); } else showResult({kind:'error', title:'QR code non lu', text:'Reprenez la photo plus près du QR code (en haut à gauche), ou tapez le code.'}); };
   img.src = URL.createObjectURL(f);
+}
+
+/* ---------- historique ---------- */
+let HIST = null;
+const JOURS = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+function tab(t){
+  $('tScan').classList.toggle('on', t==='scan'); $('tHist').classList.toggle('on', t==='hist');
+  $('vScan').classList.toggle('hide', t!=='scan'); $('vHist').classList.toggle('hide', t!=='hist');
+  if (t==='hist') { stopCam(); loadHist(); }
+}
+function loadHist(){
+  $('hNote').textContent = HIST ? 'Mise à jour…' : 'Chargement…';
+  api('getHistory', TOKEN).then(h => { HIST = h; drawHist(); }).catch(fail);
+}
+function dayLabel(d, today){
+  const [y,m,dd] = d.split('-').map(Number), dt = new Date(y, m-1, dd);
+  const t = today.split('-').map(Number), td = new Date(t[0], t[1]-1, t[2]);
+  const diff = Math.round((td - dt) / 86400000);
+  const date = String(dd).padStart(2,'0') + '/' + String(m).padStart(2,'0') + '/' + y;
+  return (diff === 0 ? 'Aujourd\'hui' : diff === 1 ? 'Hier' : JOURS[dt.getDay()]) + ' ' + date;
+}
+function drawHist(){
+  if (!HIST) return;
+  const q = $('hq').value.trim().toLowerCase();
+  const items = q ? HIST.items.filter(x => (x.nom + ' ' + x.code + ' ' + x.ville).toLowerCase().includes(q)) : HIST.items;
+  $('hNote').textContent = items.length ? items.length + ' colis scanné' + (items.length > 1 ? 's' : '') + (q ? ' trouvés' : ' au total') : (q ? 'Rien trouvé.' : 'Aucun scan pour le moment.');
+  const days = [];
+  items.forEach(x => { const last = days[days.length-1]; if (last && last.d === x.d) last.list.push(x); else days.push({d:x.d, list:[x]}); });
+  $('hList').innerHTML = days.map(g => {
+    const n = k => g.list.filter(x => x.kind === k).length;
+    const parts = [n('ok') ? '✅ ' + n('ok') : '', n('old') ? '📦 ' + n('old') : '', n('check') ? '⚠️ ' + n('check') : ''].filter(Boolean).join(' · ');
+    return `<div class="day"><b>${esc(dayLabel(g.d, HIST.today))}</b><span>${g.list.length} colis · ${parts}</span></div>
+      <div class="card hcard"><ul>${g.list.map(x =>
+        `<li><span class="dot ${x.kind}"></span><span class="t">${esc(x.t)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${esc(x.code)}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}${x.kind === 'check' && x.info ? '<br><span class="k">⚠️ ' + esc(x.info) + '</span>' : ''}</small></span></li>`).join('')}</ul></div>`;
+  }).join('');
 }
 
 /* ---------- démarrage ---------- */
