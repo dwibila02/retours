@@ -14,6 +14,7 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:-apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); }
   .wrap { max-width:520px; margin:0 auto; padding:14px 14px 40px; }
+  #login { margin:-14px -14px 0; }
   header { display:flex; align-items:center; justify-content:space-between; margin:4px 2px 14px; }
   header h1 { font-size:20px; margin:0; letter-spacing:-.2px; }
   header h1 span { color:var(--orange); }
@@ -49,9 +50,39 @@
   li .c small { color:var(--mute); }
   .muted { color:var(--mute); font-size:13px; }
   .hide { display:none !important; }
-  #login .card { margin-top:40px; }
-  #login h2 { margin:0 0 14px; }
+  #login .wrap0 { max-width:520px; margin:0 auto; }
+  #login .card { margin:0 14px; }
   #login input { margin-bottom:10px; }
+  .hero2 { position:relative; height:492px; overflow:hidden; }
+  .hero2 .bg { position:absolute; inset:0; width:100%; height:340px; object-fit:cover; object-position:62% 35%;
+    -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); }
+  .hcontent { position:absolute; left:0; right:0; bottom:18px; text-align:center; }
+  .biglogo { width:92px; height:92px; display:block; margin:0 auto 2px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+  .hcontent h2 { margin:6px 0 6px; font-size:32px; font-weight:800; letter-spacing:-.5px;
+    background:linear-gradient(180deg,#e2bf5a,#9a7417); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { display:flex; align-items:center; justify-content:center; gap:10px; margin:0; color:#3d3a35; font-size:15px; font-weight:500; }
+  .sub::before, .sub::after { content:""; width:28px; height:1.5px; background:#c9a43b; border-radius:2px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand img { width:40px; height:40px; }
+  .brand b { display:block; font-size:18px; letter-spacing:-.3px; line-height:1; }
+  .brand small { color:#b8902a; font-weight:700; letter-spacing:3px; font-size:11px; }
+  .chip { display:flex; align-items:center; gap:8px; background:#fff; border-radius:999px; padding:5px 6px 5px 5px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .av { width:34px; height:34px; border-radius:50%; background:#1d1d1f; color:#d4af37; display:grid; place-items:center; font-weight:700; }
+  .chip .nm { font-size:14px; font-weight:600; line-height:1.1; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip .nm small { display:block; font-weight:400; color:var(--green); font-size:11px; }
+  .out { width:34px; height:34px; border-radius:50%; background:#f1efeb; display:grid; place-items:center; padding:0; }
+  .out svg { width:18px; height:18px; }
+  .tabsrow { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabsrow .tabs { flex:1; margin:0; }
+  .rf { flex:none; width:50px; height:50px; border-radius:14px; background:#fff; display:grid; place-items:center; padding:0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .rf svg { width:22px; height:22px; }
+  .rf.go svg { animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:flex-end; justify-content:center; z-index:9; }
+  .sheet .box { background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:20px 16px 28px; }
+  .sheet h3 { margin:0 0 4px; } .sheet p { margin:0 0 16px; color:var(--mute); }
+  .danger { background:#C62828; color:#fff; }
+  @media (prefers-reduced-motion:reduce) { .rf.go svg { animation:none; } }
   .err { color:var(--red); font-size:14px; min-height:18px; }
   .spin { opacity:.6; pointer-events:none; }
   .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#e7e5e0; padding:4px; border-radius:14px; margin-bottom:12px; }
@@ -69,24 +100,36 @@
 
   <!-- Connexion -->
   <section id="login" class="hide">
-    <header><h1>Retours <span>Orisiline</span></h1></header>
+   <div class="wrap0">
+    <div class="hero2">
+      <img class="bg" src="scene.jpg" alt="">
+      <div class="hcontent">
+        <img class="biglogo" src="logo.png" alt="Coopérative Orisiline">
+        <h2>Retours</h2>
+        <p class="sub"><span>Scan des colis retournés par Coliix</span></p>
+      </div>
+    </div>
     <div class="card">
-      <h2>Connexion</h2>
       <input id="uid" placeholder="Identifiant" autocomplete="username" autocapitalize="none">
       <input id="pwd" type="password" placeholder="Mot de passe" autocomplete="current-password">
       <div class="err" id="lerr"></div>
       <button class="big" id="lbtn" onclick="doLogin()">Se connecter</button>
     </div>
+   </div>
   </section>
 
   <!-- Application -->
   <section id="app" class="hide">
     <header>
-      <h1>Retours <span>Orisiline</span></h1>
-      <div class="who"><span id="uname"></span><br><a href="#" onclick="doLogout();return false;">Déconnexion</a></div>
+      <div class="brand"><img src="logo.png" alt="Coopérative Orisiline"><div><b>Orisiline</b><small>RETOURS</small></div></div>
+      <div class="chip"><span class="av" id="uav">·</span><span class="nm"><span id="uname"></span><small>● Connecté</small></span>
+        <button class="out" onclick="askLogout()" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></div>
     </header>
 
-    <div class="tabs"><button id="tScan" class="on" onclick="tab('scan')">📷 Scanner</button><button id="tHist" onclick="tab('hist')">🗓 Historique</button></div>
+    <div class="tabsrow">
+      <div class="tabs"><button id="tScan" class="on" onclick="tab('scan')">📷 Scanner</button><button id="tHist" onclick="tab('hist')">🗓 Historique</button></div>
+      <button class="rf" id="rfBtn" onclick="manualRefresh()" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+    </div>
 
     <div id="vHist" class="hide">
       <input id="hq" placeholder="Chercher un nom ou un code…" oninput="drawHist()">
@@ -125,6 +168,11 @@
   </section>
 </div>
 
+<div class="sheet hide" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="box"><h3>Se déconnecter ?</h3><p>Il faudra entrer l'identifiant et le mot de passe pour revenir.</p>
+    <div class="row"><button class="ghost" style="flex:1" onclick="closeSheet()">Annuler</button><button class="danger" style="flex:1" onclick="closeSheet();doLogout()">Se déconnecter</button></div></div>
+</div>
+
 <script>
 /* Lien de l'application web Apps Script (Déployer > Gérer les déploiements > URL se terminant par /exec) */
 const SERVER = 'https://script.google.com/macros/s/AKfycbz0Kjg5LDh0bfptFOWCDaWn4DlQdT8XQU2Etw-Mtva2bYM8HHOIRh3NN7r-CxzRXVmZZw/exec';
@@ -155,9 +203,17 @@ $('pwd').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
 function doLogout(){ api('logout', TOKEN).catch(()=>{}); TOKEN=''; store.del('rt'); stopCam(); show('login'); }
 
 function start(){ show('app'); refresh(); }
-function refresh(){
-  api('getState', TOKEN).then(s => {
-    $('uname').textContent = s.name; $('sTodo').textContent = s.todo; $('sToday').textContent = s.today; $('sOld').textContent = s.old;
+function askLogout(){ $('sheet').classList.remove('hide'); }
+function closeSheet(){ $('sheet').classList.add('hide'); }
+function manualRefresh(){
+  const b = $('rfBtn'); if (b.classList.contains('go')) return; b.classList.add('go');
+  const jobs = [refresh(true)];
+  if (!$('vHist').classList.contains('hide')) jobs.push(api('getHistory', TOKEN).then(h => { HIST = h; drawHist(); }));
+  Promise.all(jobs).catch(fail).finally(() => b.classList.remove('go'));
+}
+function refresh(force){
+  return api('getState', TOKEN, !!force).then(s => {
+    $('uname').textContent = s.name; $('uav').textContent = (s.name || '?').trim().charAt(0).toUpperCase(); $('sTodo').textContent = s.todo; $('sToday').textContent = s.today; $('sOld').textContent = s.old;
     $('recent').innerHTML = s.recent.length ? s.recent.map(x =>
       `<li><span class="dot ${x.kind}"></span><span class="t">${esc(x.at)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${esc(x.code)}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}</small></span></li>`).join('')
       : '<li class="muted">Aucun scan pour le moment.</li>';
