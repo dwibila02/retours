@@ -247,8 +247,9 @@ function wav(notes){            // notes = [[fréquence, durée s], ...] ; 0 = s
   const sr = 44100, parts = [];
   notes.forEach(([f, d]) => { const n = Math.round(sr * d);
     for (let i = 0; i < n; i++) { const t = i / sr, env = Math.min(1, i / 200, (n - i) / 400);
-      // son de caisse : onde presque carrée (harmoniques impaires), comme un lecteur de code-barres
-      const v = f ? (Math.sin(2*Math.PI*f*t) + Math.sin(6*Math.PI*f*t)/3 + Math.sin(10*Math.PI*f*t)/5) * .85 : 0;
+      // f > 0 : bip pur de lecteur de caisse (sinusoïde ~2725 Hz) ; f < 0 : buzz grave (onde riche)
+      const v = f > 0 ? Math.sin(2*Math.PI*f*t)
+              : f < 0 ? (Math.sin(-2*Math.PI*f*t) + Math.sin(-6*Math.PI*f*t)/3 + Math.sin(-10*Math.PI*f*t)/5) * .85 : 0;
       parts.push(Math.max(-1, Math.min(1, v * env * .95))); } });
   const buf = new ArrayBuffer(44 + parts.length * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   w(0,'RIFF'); v.setUint32(4, 36 + parts.length*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
@@ -257,9 +258,9 @@ function wav(notes){            // notes = [[fréquence, durée s], ...] ; 0 = s
   return URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
 }
 const SOUNDS = {
-  ok:    new Audio(wav([[0, .03], [2400, .2]])),                                   // « bip » de caisse : reçu
-  check: new Audio(wav([[0, .03], [2400, .11], [0, .08], [2400, .11]])),          // bip-bip : à vérifier
-  bad:   new Audio(wav([[420, .16], [0, .06], [420, .16], [0, .06], [420, .22]]))  // buzz grave : erreur / déjà scanné
+  ok:    new Audio(wav([[0, .03], [2725, .08], [0, .07], [2725, .08]])),                         // bip-bip de caisse : reçu
+  check: new Audio(wav([[0, .03], [2725, .08], [0, .06], [2725, .08], [0, .06], [2725, .08]])),   // bip-bip-bip : à vérifier
+  bad:   new Audio(wav([[-420, .16], [0, .06], [-420, .16], [0, .06], [-420, .22]]))               // buzz grave : erreur / déjà scanné
 };
 Object.values(SOUNDS).forEach(a => { a.preload = 'auto'; a.volume = 1; });
 let soundsReady = false;
