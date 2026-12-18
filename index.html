@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Retours">
 <meta name="theme-color" content="#f4f2ee">
+<link rel="preload" as="image" href="scene.webp" fetchpriority="high">
+<link rel="preload" as="image" href="logo.webp">
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
   :root { --green:#2E7D32; --orange:#E69138; --purple:#6A4FB3; --red:#C62828; --ink:#1d1d1f; --mute:#6b6b70; --bg:#f4f2ee; --card:#fff; }
@@ -21,7 +23,7 @@
   .who { font-size:13px; color:var(--mute); text-align:right; }
   .who a { color:var(--mute); }
   .card { background:var(--card); border-radius:16px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:12px; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
   .stat { background:var(--card); border-radius:14px; padding:10px 6px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.06); }
   .stat b { display:block; font-size:24px; }
   .stat small { color:var(--mute); font-size:12px; }
@@ -54,6 +56,9 @@
   #login .card { margin:0 14px; }
   #login input { margin-bottom:10px; }
   .hero2 { position:relative; height:492px; overflow:hidden; }
+  .hero2::before { content:''; position:absolute; left:0; right:0; top:0; height:340px; background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDqIJzNEw4xjmse8v4bCQiR8luwq9aXUAtnEecjg1iazpxvF3xp+89RXFGN2lM6bNRuiCH7DcamLgPhjzjPWt4kbgQTjFcZa6Xex3YDjbjnOa6pGKBfMPOOtOoktioNvdEmkgeS3Heppfv0UU6u46ZnXH/HwKu4BTkCiis+hoz/2Q==) 62% 35%/cover; filter:blur(12px); transform:scale(1.1);
+    -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); }
+  .hero2 .bg { opacity:0; transition:opacity .35s; } .hero2 .bg.in { opacity:1; }
   .hero2 .bg { position:absolute; inset:0; width:100%; height:340px; object-fit:cover; object-position:62% 35%;
     -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); mask-image:linear-gradient(to bottom,#000 55%,transparent 100%); }
   .hcontent { position:absolute; left:0; right:0; bottom:18px; text-align:center; }
@@ -102,9 +107,9 @@
   <section id="login" class="hide">
    <div class="wrap0">
     <div class="hero2">
-      <img class="bg" src="scene.jpg" alt="">
+      <img class="bg" src="scene.webp" alt="" fetchpriority="high" decoding="async" onload="this.classList.add('in')">
       <div class="hcontent">
-        <img class="biglogo" src="logo.png" alt="Coopérative Orisiline">
+        <img class="biglogo" src="logo.webp" alt="Coopérative Orisiline">
         <h2>Retours</h2>
         <p class="sub"><span>Scan des colis retournés par Coliix</span></p>
       </div>
@@ -121,7 +126,7 @@
   <!-- Application -->
   <section id="app" class="hide">
     <header>
-      <div class="brand"><img src="logo.png" alt="Coopérative Orisiline"><div><b>Orisiline</b><small>RETOURS</small></div></div>
+      <div class="brand"><img src="logo.webp" alt="Coopérative Orisiline"><div><b>Orisiline</b><small>RETOURS</small></div></div>
       <div class="chip"><span class="av" id="uav">·</span><span class="nm"><span id="uname"></span><small>● Connecté</small></span>
         <button class="out" onclick="askLogout()" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" fill="none" stroke="#C62828" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></div>
     </header>
@@ -141,7 +146,6 @@
     <div class="stats" style="margin-bottom:12px">
       <div class="stat"><b id="sTodo">–</b><small>à recevoir</small></div>
       <div class="stat"><b id="sToday">–</b><small>scannés aujourd'hui</small></div>
-      <div class="stat"><b id="sOld">–</b><small>anciens aujourd'hui</small></div>
     </div>
 
     <div class="card">
@@ -214,9 +218,9 @@ function manualRefresh(){
 }
 function refresh(force){
   return api('getState', TOKEN, !!force).then(s => {
-    $('uname').textContent = s.name; $('uav').textContent = (s.name || '?').trim().charAt(0).toUpperCase(); $('sTodo').textContent = s.todo; $('sToday').textContent = s.today; $('sOld').textContent = s.old;
+    $('uname').textContent = s.name; $('uav').textContent = (s.name || '?').trim().charAt(0).toUpperCase(); $('sTodo').textContent = s.todo; $('sToday').textContent = s.today;
     $('recent').innerHTML = s.recent.length ? s.recent.map(x =>
-      `<li><span class="dot ${x.kind}"></span><span class="t">${esc(x.at)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${esc(x.code)}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}</small></span></li>`).join('')
+      `<li><span class="dot ${x.kind === 'old' ? 'ok' : x.kind}"></span><span class="t">${esc(x.at)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${x.nom ? esc(x.code) : ''}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}</small></span></li>`).join('')
       : '<li class="muted">Aucun scan pour le moment.</li>';
   }).catch(fail);
 }
@@ -224,17 +228,41 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp
 
 /* ---------- résultat ---------- */
 function showResult(r){
+  if (r.kind === 'old') r = Object.assign({}, r, { kind:'ok', title:'Retour enregistré ✓', text:'' });   // ancien colis : visible seulement dans la feuille
   const el = $('res'); el.className = 'result ' + r.kind; el.style.display = 'block';
   $('rTitle').textContent = ({ok:'✅ ',old:'📦 ',check:'⚠️ ',again:'🔁 ',error:'❌ '}[r.kind]||'') + r.title;
   $('rName').textContent = r.nom || r.code || '';
   $('rInfo').textContent = [r.nom ? r.code : '', r.ville, r.produit, r.status ? 'Statut : ' + r.status : ''].filter(Boolean).join(' · ');
   $('rText').textContent = r.text || '';
-  beep(r.kind === 'ok' ? 880 : r.kind === 'old' ? 660 : 300, r.kind === 'ok' ? 120 : 260);
-  if (navigator.vibrate) navigator.vibrate(r.kind === 'ok' ? 80 : [120, 80, 120]);
+  if (r.title !== 'Recherche…') sound(r.kind);
+  if (r.title !== 'Recherche…' && navigator.vibrate) navigator.vibrate(r.kind === 'ok' ? 80 : [120, 80, 120]);
   el.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
-function beep(f, ms){ try { const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
-  o.frequency.value = f; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); setTimeout(()=>{o.stop(); a.close();}, ms); } catch(e){} }
+/* Sons : fichiers WAV fabriqués ici (joués comme un média, au volume du téléphone) */
+function wav(notes){            // notes = [[fréquence, durée s], ...] ; 0 = silence
+  const sr = 22050, parts = [];
+  notes.forEach(([f, d]) => { const n = Math.round(sr * d);
+    for (let i = 0; i < n; i++) { const t = i / sr, env = Math.min(1, i / 200, (n - i) / 400);
+      const v = f ? (Math.sin(2*Math.PI*f*t) + .35*Math.sin(4*Math.PI*f*t) + .15*Math.sin(6*Math.PI*f*t)) / 1.5 : 0;
+      parts.push(Math.max(-1, Math.min(1, v * env * .95))); } });
+  const buf = new ArrayBuffer(44 + parts.length * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + parts.length*2, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40, parts.length*2, true);
+  parts.forEach((x, i) => v.setInt16(44 + i*2, x * 32767, true));
+  return URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
+}
+const SOUNDS = {
+  ok:    new Audio(wav([[1318, .09], [0, .03], [1760, .16]])),                    // « ding-ding » montant : reçu
+  check: new Audio(wav([[880, .14], [0, .06], [880, .14]])),                      // deux bips : à vérifier
+  bad:   new Audio(wav([[330, .18], [0, .05], [262, .28]]))                       // grave descendant : erreur / déjà scanné
+};
+Object.values(SOUNDS).forEach(a => { a.preload = 'auto'; a.volume = 1; });
+let soundsReady = false;
+function unlockSounds(){ if (soundsReady) return; soundsReady = true;           // iPhone : il faut un premier toucher
+  Object.values(SOUNDS).forEach(a => { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }); }
+document.addEventListener('touchstart', unlockSounds, {once:true, passive:true});
+document.addEventListener('click', unlockSounds, {once:true});
+function sound(kind){ const a = SOUNDS[kind === 'ok' ? 'ok' : kind === 'check' ? 'check' : 'bad']; try { a.currentTime = 0; a.play().catch(()=>{}); } catch(e){} }
 
 /* ---------- envoi d'un code ---------- */
 function submit(code){
@@ -317,14 +345,16 @@ function drawHist(){
   items.forEach(x => { const last = days[days.length-1]; if (last && last.d === x.d) last.list.push(x); else days.push({d:x.d, list:[x]}); });
   $('hList').innerHTML = days.map(g => {
     const n = k => g.list.filter(x => x.kind === k).length;
-    const parts = [n('ok') ? '✅ ' + n('ok') : '', n('old') ? '📦 ' + n('old') : '', n('check') ? '⚠️ ' + n('check') : ''].filter(Boolean).join(' · ');
+    const ok = n('ok') + n('old');
+    const parts = [ok ? '✅ ' + ok : '', n('check') ? '⚠️ ' + n('check') : ''].filter(Boolean).join(' · ');
     return `<div class="day"><b>${esc(dayLabel(g.d, HIST.today))}</b><span>${g.list.length} colis · ${parts}</span></div>
       <div class="card hcard"><ul>${g.list.map(x =>
-        `<li><span class="dot ${x.kind}"></span><span class="t">${esc(x.t)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${esc(x.code)}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}${x.kind === 'check' && x.info ? '<br><span class="k">⚠️ ' + esc(x.info) + '</span>' : ''}</small></span></li>`).join('')}</ul></div>`;
+        `<li><span class="dot ${x.kind === 'old' ? 'ok' : x.kind}"></span><span class="t">${esc(x.t)}</span><span class="c">${esc(x.nom || x.code)}<br><small>${x.nom ? esc(x.code) : ''}${x.ville ? ' · ' + esc(x.ville) : ''}${x.by ? ' · ' + esc(x.by) : ''}${x.kind === 'check' && x.info ? '<br><span class="k">⚠️ ' + esc(x.info) + '</span>' : ''}</small></span></li>`).join('')}</ul></div>`;
   }).join('');
 }
 
 /* ---------- démarrage ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // garde les images en mémoire : ouverture instantanée
 TOKEN = store.get('rt');
 if (TOKEN) start(); else show('login');
 setInterval(() => { if (TOKEN && !busy) refresh(); }, 60000);
